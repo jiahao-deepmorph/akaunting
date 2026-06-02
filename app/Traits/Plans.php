@@ -58,14 +58,17 @@ trait Plans
 
     public function getPlanLimitByType($type): object
     {
+        $unlimited = new \stdClass();
+        $unlimited->action_status = true;
+        $unlimited->view_status = true;
+        $unlimited->message = "Success";
+
         if (! config('app.installed') || running_in_test()) {
-            $limit = new \stdClass();
+            return $unlimited;
+        }
 
-            $limit->action_status = true;
-            $limit->view_status = true;
-            $limit->message = "Success";
-
-            return $limit;
+        if (empty(setting('apps.api_key'))) {
+            return $unlimited;
         }
 
         if (! $data = $this->getPlanLimits()) {
