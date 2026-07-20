@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Listeners\Update\V31;
+namespace App\Listeners\Update\V32;
 
 use App\Abstracts\Listeners\Update as Listener;
 use App\Events\Install\UpdateFinished as Event;
@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-class Version3122 extends Listener
+class Version320 extends Listener
 {
     const ALIAS = 'core';
 
-    const VERSION = '3.1.22';
+    const VERSION = '3.2.0';
 
     /**
      * Handle the event.
@@ -26,7 +26,7 @@ class Version3122 extends Listener
             return;
         }
 
-        Log::channel('stdout')->info('Updating to 3.1.22 version...');
+        Log::channel('stdout')->info('Updating to 3.2.0 version...');
 
         $this->updateDatabase();
 
@@ -48,20 +48,13 @@ class Version3122 extends Listener
     {
         Log::channel('stdout')->info('Updating document items...');
 
-        DB::table('documents')
-            ->whereNotNull('category_id')
-            ->chunk(500, function ($documents) {
-                DB::transaction(function () use ($documents) {
-                    foreach ($documents as $document) {
-                        DB::table('document_items')
-                            ->where('document_id', $document->id)
-                            ->whereNull('category_id')
-                            ->update([
-                                'category_id' => $document->category_id,
-                            ]);
-                    }
-                });
-            });
+        DB::table('document_items')
+            ->join('documents', 'documents.id', '=', 'document_items.document_id')
+            ->whereNull('document_items.category_id')
+            ->whereNotNull('documents.category_id')
+            ->update([
+                'document_items.category_id' => DB::raw(DB::getTablePrefix() . 'documents.category_id'),
+            ]);
 
         Log::channel('stdout')->info('Document items updated.');
     }

@@ -15,7 +15,7 @@ return [
     'net_profit'                    => 'Net Profit',
     'net_profit_loss'               => 'Net Profit (Loss)',
     'total_income'                  => 'Total Income',
-    'total_cogs'                    => 'Total Cost of Sales',
+    'total_direct_cost'             => 'Total Cost of Sales',
     'total_expense'                 => 'Total Expenses',
     'net'                           => 'NET',
     'income_expense'                => 'Income & Expense',
@@ -26,7 +26,7 @@ return [
 
     'form_description' => [
         'general'                   => 'Here you can enter the general information of report such as name, type, description, etc.',
-        'preferences'               => 'Preferences helps you to customize your reports.'
+        'preferences'               => 'Preferences help you to customise your reports.'
     ],
 
     'charts' => [
