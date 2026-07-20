@@ -26,7 +26,10 @@ class Categories extends Controller
     {
         $this->setActiveTabForCategories();
 
-        $query = Category::with('sub_categories');
+        // The index renders a balance column, and the balance accessor walks the
+        // category's transactions. Without eager loading that is one query per
+        // row plus one per sub-category row.
+        $query = Category::with('transactions', 'sub_categories.transactions');
 
         if (search_string_value('searchable')) {
             $query->withSubCategory();
