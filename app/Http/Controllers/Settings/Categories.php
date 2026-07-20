@@ -28,6 +28,12 @@ class Categories extends Controller
 
         if (request()->has('search')) {
             $query->withSubcategory();
+        } else {
+            // This listing renders parents as rows and nests their children
+            // underneath, so it wants top-level categories only. State that on
+            // the query instead of leaning on the global scope, which no longer
+            // applies to the JSON requests behind search and pagination.
+            $query->whereNull('parent_id');
         }
 
         $types = $this->getCategoryTypes();

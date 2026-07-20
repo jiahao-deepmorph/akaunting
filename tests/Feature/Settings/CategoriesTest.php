@@ -16,6 +16,24 @@ class CategoriesTest extends FeatureTestCase
             ->assertSeeText(trans_choice('general.categories', 2));
     }
 
+    public function testItShouldIncludeSubCategoriesOnJsonRequests()
+    {
+        $parent = Category::factory()->enabled()->create();
+
+        $child = Category::factory()->enabled()->create([
+            'type' => $parent->type,
+            'parent_id' => $parent->id,
+        ]);
+
+        // Page requests keep the parent-only listing.
+        $this->assertFalse(Category::pluck('id')->contains($child->id));
+
+        // JSON consumers get the full tree.
+        request()->headers->set('Accept', 'application/json');
+
+        $this->assertTrue(Category::pluck('id')->contains($child->id));
+    }
+
     public function testItShouldSeeCategoryCreatePage()
     {
         $this->loginAs()
