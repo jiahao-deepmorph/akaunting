@@ -17,9 +17,13 @@ class Category implements Scope
      */
     public function apply(Builder $builder, Model $model)
     {
-        /*if (request()->expectsJson()) {
+        // API consumers want the full tree. Web requests keep the parent-only
+        // listing, including the JSON AJAX that drives search and pagination on
+        // the settings index, so isApi() is the correct guard here rather than
+        // expectsJson().
+        if (request()->isApi()) {
             return;
-        }*/
+        }
 
         $builder->whereNull('parent_id');
     }

@@ -4,6 +4,7 @@ namespace Tests\Feature\Settings;
 
 use App\Jobs\Setting\CreateCategory;
 use App\Models\Setting\Category;
+use Illuminate\Http\Request;
 use Tests\Feature\FeatureTestCase;
 
 class CategoriesTest extends FeatureTestCase
@@ -14,6 +15,25 @@ class CategoriesTest extends FeatureTestCase
             ->get(route('categories.index'))
             ->assertStatus(200)
             ->assertSeeText(trans_choice('general.categories', 2));
+    }
+
+    public function testItShouldIncludeSubCategoriesOnApiRequests()
+    {
+        $parent = Category::factory()->enabled()->create();
+
+        $child = Category::factory()->enabled()->create([
+            'type' => $parent->type,
+            'parent_id' => $parent->id,
+        ]);
+
+        // Web requests, including the JSON AJAX behind index search and
+        // pagination, keep the parent-only listing.
+        $this->assertFalse(Category::pluck('id')->contains($child->id));
+
+        // API requests get the full tree.
+        $this->app->instance('request', Request::create('/api/categories', 'GET'));
+
+        $this->assertTrue(Category::pluck('id')->contains($child->id));
     }
 
     public function testItShouldSeeCategoryCreatePage()
