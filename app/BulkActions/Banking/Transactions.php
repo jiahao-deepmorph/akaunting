@@ -4,8 +4,10 @@ namespace App\BulkActions\Banking;
 
 use App\Abstracts\BulkAction;
 use App\Exports\Banking\Transactions as Export;
+use App\Jobs\Banking\DeleteTransaction;
 use App\Jobs\Banking\UpdateTransaction;
 use App\Models\Banking\Transaction;
+use App\Models\Banking\TransactionTax;
 use App\Traits\Transactions as TransactionsTrait;
 
 class Transactions extends BulkAction
@@ -110,7 +112,35 @@ class Transactions extends BulkAction
 
     public function destroy($request)
     {
-        $this->deleteTransactions($request);
+        $transactions = $this->getSelectedRecords($request, 'category');
+
+        // Transfer transactions have to unwind their paired transaction, so they
+        // still go one-by-one through the job. Plain income/expense rows have no
+        // such dependency and can be removed in a single statement instead of
+        // dispatching a job (and opening a transaction) per record.
+        [$transfers, $deletable] = $transactions->partition(function ($transaction) {
+            return $transaction->isTransferTransaction();
+        });
+
+        foreach ($transfers as $transfer) {
+            try {
+                $this->dispatch(new DeleteTransaction($transfer));
+            } catch (\Exception $e) {
+                flash($e->getMessage())->error()->important();
+            }
+        }
+
+        if ($deletable->isEmpty()) {
+            return;
+        }
+
+        $ids = $deletable->pluck('id');
+
+        \DB::transaction(function () use ($ids) {
+            TransactionTax::whereIn('transaction_id', $ids)->delete();
+
+            Transaction::whereIn('id', $ids)->delete();
+        });
     }
 
     public function export($request)

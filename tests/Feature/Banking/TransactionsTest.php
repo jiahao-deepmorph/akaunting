@@ -154,6 +154,22 @@ class TransactionsTest extends FeatureTestCase
         $this->assertSoftDeleted('transactions', $request);
     }
 
+    public function testItShouldBulkDeleteTransactions()
+    {
+        $transactions = Transaction::factory()->income()->count(3)->create();
+
+        $this->loginAs()
+            ->post(
+                route('bulk-actions.action', ['group' => 'banking', 'type' => 'transactions']),
+                ['handle' => 'delete', 'selected' => $transactions->pluck('id')->toArray()]
+            )
+            ->assertStatus(200);
+
+        foreach ($transactions as $transaction) {
+            $this->assertSoftDeleted('transactions', ['id' => $transaction->id]);
+        }
+    }
+
     public function testItShouldExportTransactions()
     {
         $count = 5;
