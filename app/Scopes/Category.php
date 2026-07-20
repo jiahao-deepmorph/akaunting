@@ -17,9 +17,12 @@ class Category implements Scope
      */
     public function apply(Builder $builder, Model $model)
     {
-        /*if (request()->expectsJson()) {
+        // JSON consumers want the full tree. Hiding sub-categories here forces
+        // every one of them to remember withSubCategory(), and the ones that
+        // forget silently return a truncated list.
+        if (request()->expectsJson()) {
             return;
-        }*/
+        }
 
         $builder->whereNull('parent_id');
     }
