@@ -17,9 +17,12 @@ class Category implements Scope
      */
     public function apply(Builder $builder, Model $model)
     {
-        /*if (request()->expectsJson()) {
+        // JSON consumers want the full tree. Callers that specifically want a
+        // parent-only listing should say so on the query rather than relying on
+        // this scope to do it for them.
+        if (request()->expectsJson()) {
             return;
-        }*/
+        }
 
         $builder->whereNull('parent_id');
     }
